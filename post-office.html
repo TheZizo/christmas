@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa's Post Office · Secret Santa</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/envelope.css">
+<script src="js/party.js"></script>
+<script src="js/mail.js"></script>
+<style>
+/* VOICE: a grand old post office on Christmas Eve: brass, red pillar boxes, sealing wax, quiet excitement.
+   COLOUR and TYPE: midnight navy, pillar-box red, brass gold, parchment; Mountains of Christmas titles, Fredoka body. */
+:root{color-scheme:dark;--ink:#fff8ec;--gold:#f6c453;--red:#c81a37;--card:#fffaf0;--cink:#2f1a17;--muted:#7b6158}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,#1d3a5c,transparent 70%),radial-gradient(#ffffff0a 1.2px,transparent 1.8px) 0 0/28px 28px,linear-gradient(#0a1626,#050b14);background-attachment:fixed}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:46px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
+.wrap{position:relative;z-index:1;max-width:760px;margin:auto;padding:22px 16px 60px}
+.head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.head svg{flex:none;width:76px;height:auto;filter:drop-shadow(0 6px 10px #0008)}
+.head h1{font-size:clamp(36px,7vw,56px);background:linear-gradient(180deg,#fff4c4,#f6c453 45%,#c98a1e 62%,#ffe59a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0610)}
+.head p{margin:2px 0 0;color:#cfe0f0}
+.head .back{margin-left:auto;background:#ffffff14;color:var(--ink);border:1.5px solid #f6c45366;padding:0 18px;font-size:15px;white-space:nowrap}
+.panel{background:radial-gradient(120% 60% at 50% 0%,#fffdf7,#fbf0dc);color:var(--cink);border-radius:24px;padding:22px clamp(16px,4vw,28px);margin:16px 0;box-shadow:0 0 0 4px #8e1022,0 0 0 6px #f6c453,0 24px 50px #0009;position:relative}
+.panel h2{font-size:clamp(28px,5vw,38px);color:#9a1227;display:flex;align-items:center;gap:10px}
+.panel h2 .n{flex:none;font-family:Fredoka;font-size:18px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8fa0,#d7263d 50%,#7d0b20)}
+.panel p.sub{margin:4px 0 12px;color:var(--muted)}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;width:100%;padding:11px 14px;border-radius:14px;border:2px solid #e6d3b0;background:#fff;color:var(--cink)}
+textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.money{display:grid;grid-template-columns:90px 1fr;gap:8px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.person{display:flex;gap:6px}
+.person button{flex:none;width:46px;background:#fbe9e9;color:#9a1227;font-size:20px;padding:0}
+.btn{padding:0 24px;font-weight:600;font-size:18px}
+.b-red{color:#fff;background:linear-gradient(#ec4a63,#c81a37 50%,#9a1227);box-shadow:inset 0 2px 0 #ffffff44,0 4px 0 #6e0a1a,0 10px 20px #0003}
+.b-gold{color:#3a2408;background:linear-gradient(#fff0b0,#f6c453 45%,#d9a02e);box-shadow:inset 0 2px 0 #fff8,0 4px 0 #8a5d17,0 10px 20px #0003}
+.b-ok{color:#fff;background:linear-gradient(#45c078,#2f9e5b 50%,#23804a);box-shadow:inset 0 2px 0 #ffffff55,0 4px 0 #1b6b3c}
+.b-soft{background:#fff;color:var(--cink);border:2px solid #f0e2c8;box-shadow:0 3px 0 #e9d8b8}
+.b-ghost{background:transparent;color:#9a1227;text-decoration:underline;min-height:36px;padding:0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.row.c{justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid #f0e2c8;border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.chip button{min-height:30px;width:30px;padding:0;background:#fbe9e9;color:#9a1227}
+.toggle{display:flex;align-items:flex-start;gap:12px;background:#fff;border:2px solid #f0e2c8;border-radius:16px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.toggle input{width:22px;height:22px;margin-top:2px;accent-color:#c81a37;flex:none}
+.toggle b{display:block}.toggle span{color:var(--muted);font-size:15px}
+.warn{background:#fff3d6;border:2px solid #f6c453;color:#5a3a08;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:15px}
+.err{background:#fde8ea;border-color:#e0334f;color:#7d0b20}
+.big-cta{display:flex;justify-content:center;margin:26px 0 6px}
+.big-cta button{min-height:70px;font-size:24px;padding:0 44px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sum span{background:#fff;border:2px solid #f0e2c8;border-radius:999px;padding:3px 14px;font-weight:600;font-size:15px}
+.links{display:grid;gap:10px;margin-top:12px}
+.lk{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:#fff;border:2px solid #f0e2c8;border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 #e9d8b8}
+.lk .nm{font-weight:700;font-size:20px;overflow-wrap:anywhere}
+.lk .nm small{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+.st{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.st span{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:#f3ece0;color:#8a7766}
+.st .y{background:#dff5e7;color:#1b6b3c}
+.lk .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.lk .acts button{min-height:40px;padding:0 16px;font-size:15px;font-weight:600}
+.wa{color:#fff;background:linear-gradient(#3ad16d,#1fae54);box-shadow:0 3px 0 #13803c}
+.hostbox{display:flex;gap:8px;margin-top:10px}
+.hostbox input{font-size:14px;color:#7b6158}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;background:#151012;color:#fff;border:1px solid #f6c45366;border-radius:999px;padding:10px 22px;box-shadow:0 10px 24px #0008;font-weight:600;transition:opacity .3s}
+/* the draw */
+.drawing{display:grid;place-items:center;padding:30px 0 10px;text-align:center}
+.deck{position:relative;width:220px;height:150px;margin:10px auto 20px}
+.deck i{position:absolute;inset:0;border-radius:10px;background:linear-gradient(200deg,#d42a45,#a8122b);box-shadow:0 10px 20px #0005;animation:shuf 1.1s ease-in-out infinite}
+.deck i::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,50% 55%,100% 0);background:#8e1022}
+.deck i:nth-child(2){animation-delay:-.25s}.deck i:nth-child(3){animation-delay:-.5s}.deck i:nth-child(4){animation-delay:-.75s}
+@keyframes shuf{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-70px,-10px) rotate(-12deg)}50%{transform:translate(0,-26px) rotate(4deg)}75%{transform:translate(70px,-8px) rotate(12deg)}}
+.drawing p{font-size:20px;font-weight:600}
+/* party night */
+.ov{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1d3a5c,#050b14)}
+.ov.show{display:grid}
+.night{width:min(1000px,100%);text-align:center}
+.night h2{font-size:clamp(40px,6vw,72px);background:linear-gradient(180deg,#fff4c4,#f6c453 45%,#c98a1e 62%,#ffe59a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0610)}
+.night .lead{font-size:clamp(20px,2.6vw,30px);font-weight:600;margin:8px 0}
+.order{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0}
+.order span{display:inline-flex;align-items:center;gap:8px;background:#ffffff12;border:2px solid #ffffff22;border-radius:999px;padding:6px 16px;font-weight:600;font-size:18px}
+.order span b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#c81a37;font-size:15px}
+.order span.done{opacity:.4}.order span.now{border-color:var(--gold);background:#f6c45322;box-shadow:0 0 22px #f6c45344}
+.night .env{width:min(400px,80vw);margin-top:clamp(160px,24vh,230px)}
+.night .row button{min-height:58px;font-size:21px;padding:0 30px}
+.guess{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.guess button{min-height:44px;padding:0 18px;background:#ffffff14;color:var(--ink);border:2px solid #ffffff2a;font-weight:600}
+.guess button[aria-pressed=true]{background:var(--gold);color:#3a2408;border-color:var(--gold)}
+.close-x{position:fixed;top:14px;right:14px;z-index:11;background:#ffffff14;color:#fff;border:1.5px solid #ffffff33;padding:0 18px;font-size:15px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.head svg{width:56px}.lk{grid-template-columns:1fr}.st{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="head">
+    <svg viewBox="0 0 80 110" aria-hidden="true"><defs><linearGradient id="pb" x1="0" x2="1"><stop offset="0" stop-color="#7d0b20"/><stop offset=".45" stop-color="#d42a45"/><stop offset="1" stop-color="#8e1022"/></linearGradient><linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#c98a1e"/></linearGradient></defs><path d="M12 30Q12 6 40 6Q68 6 68 30V100H12Z" fill="url(#pb)"/><rect x="8" y="26" width="64" height="8" rx="3" fill="#5c0816"/><rect x="22" y="44" width="36" height="6" rx="3" fill="#1a0a0c"/><rect x="26" y="60" width="28" height="18" rx="3" fill="url(#gd)"/><text x="40" y="73" text-anchor="middle" font-size="9" font-weight="700" fill="#5c0816" font-family="Fredoka,sans-serif">S·S</text><rect x="6" y="98" width="68" height="10" rx="3" fill="#3a0610"/><path d="M28 16Q40 8 52 16" stroke="url(#gd)" stroke-width="3" fill="none"/><path d="M12 6Q16 0 22 6Q26 0 30 6" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/></svg>
+    <div><h1>Santa's Post Office</h1><p>Secret Santa, done properly.</p></div>
+    <button class="back" id="backBtn">Village</button>
+  </header>
+  <main id="app"></main>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Gift exchange"><div class="night" id="night"></div></div>
+<div id="toastBox"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=Party.esc;
+const KEY='xv-santa';
+let D=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function fresh(){
+  const P=Party.get();const names=P.players.map(p=>p.n);
+  return{stage:'setup',ev:{t:'The Christmas Crew',b:30,c:'€',d:'',n:'Bring it wrapped to the party. No name tags!'},names:names.length?names:['','','',''],blocked:[],hide:true};
+}
+if(!D)D=fresh();
+
+function toast(m){const b=$('#toastBox');b.innerHTML=`<div class="toast">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML='',2600)}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+const fmtDate=d=>{if(!d)return'';try{return new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}};
+const names=()=>D.names.map(s=>s.trim()).filter(Boolean);
+const santaURL=p=>new URL('santa.html',location.href).href.split('#')[0]+'#'+Mail.packLink(p);
+const hostURL=()=>D.host?new URL('post-office.html',location.href).href.split('#')[0]+'#h='+Mail.packLink({id:D.host[0],k:D.host[1]}):'';
+
+/* ---------- step 1: setup ---------- */
+function viewSetup(){
+  const N=names(),dup=N.length!==new Set(N.map(n=>n.toLowerCase())).size;
+  const bl=D.blocked.filter(([a,b])=>N.includes(a)&&N.includes(b));
+  $('#app').innerHTML=`
+  <section class="panel"><h2><span class="n">1</span>The details</h2>
+    <p class="sub">Everyone sees this on their private link.</p>
+    <label class="f" for="evT">Group name</label><input type="text" id="evT" maxlength="40" value="${esc(D.ev.t)}">
+    <div class="grid2"><div><label class="f" for="evB">Budget</label><div class="money"><select id="evC" aria-label="Currency">${['€','£','$','CHF','kr'].map(c=>`<option ${c===D.ev.c?'selected':''}>${c}</option>`).join('')}</select><input type="number" id="evB" min="0" step="5" value="${esc(D.ev.b)}"></div></div>
+    <div><label class="f" for="evD">Gift exchange date</label><input type="date" id="evD" value="${esc(D.ev.d)}"></div></div>
+    <label class="f" for="evN">A note for everyone (optional)</label><textarea id="evN" maxlength="240">${esc(D.ev.n)}</textarea>
+  </section>
+  <section class="panel"><h2><span class="n">2</span>Who's in?</h2>
+    <p class="sub">${N.length} ${N.length===1?'person':'people'}. Everyone gives one gift and gets one gift.</p>
+    <div class="people">${D.names.map((n,i)=>`<div class="person"><input type="text" data-name="${i}" maxlength="24" placeholder="Name ${i+1}" value="${esc(n)}" aria-label="Name ${i+1}"><button data-a="rm" data-i="${i}" aria-label="Remove ${esc(n||'name '+(i+1))}">×</button></div>`).join('')}</div>
+    <div class="row"><button class="btn b-soft" data-a="add">+ Add someone</button>${Party.get().players.length?'<button class="btn b-ghost" data-a="fromparty">Use the party guest list</button>':''}</div>
+    ${dup?'<div class="warn err">Two people have the same name. Add an initial so links don\'t get mixed up.</div>':''}
+  </section>
+  <section class="panel"><h2><span class="n">3</span>House rules</h2>
+    <p class="sub">Couples, flatmates, last year's pairs: who shouldn't draw each other? Works both ways.</p>
+    <div class="grid2"><select id="blA" aria-label="First person">${N.map(n=>`<option>${esc(n)}</option>`).join('')}</select><select id="blB" aria-label="Second person">${N.map((n,i)=>`<option ${i===1?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+    <div class="row"><button class="btn b-soft" data-a="block" ${N.length<2?'disabled':''}>Keep these two apart</button></div>
+    <div class="chips">${bl.map(([a,b],i)=>`<span class="chip">${esc(a)} ✕ ${esc(b)}<button data-a="unblock" data-i="${D.blocked.indexOf(bl[i])}" aria-label="Remove rule">×</button></span>`).join('')||'<span class="sub" style="color:var(--muted)">No rules yet.</span>'}</div>
+    <label class="toggle"><input type="checkbox" id="hide" ${D.hide?'checked':''}><div><b>Keep it a secret from me too</b><span>Play along yourself: you'll get your own link like everyone else, and the pairs stay sealed until the big reveal on party night.</span></div></label>
+  </section>
+  ${location.protocol==='file:'?'<div class="warn">You opened this file from your computer. The private links only work for your friends once the site is online (see the README).</div>':''}
+  <div class="big-cta"><button class="btn b-red" data-a="draw" ${N.length<3||dup?'disabled':''}>🎲 Draw the names</button></div>
+  ${N.length<3?'<p style="text-align:center;color:#cfe0f0">You need at least 3 people.</p>':''}`;
+}
+function readSetup(){
+  const v=id=>$(id)?.value;
+  if($('#evT')){D.ev={t:v('#evT').trim()||'Secret Santa',b:v('#evB'),c:v('#evC'),d:v('#evD'),n:v('#evN').trim()};D.hide=$('#hide').checked}
+  document.querySelectorAll('[data-name]').forEach(x=>D.names[+x.dataset.name]=x.value);
+  save();
+}
+
+async function doDraw(){
+  readSetup();const N=names();
+  const res=Mail.draw(N,D.blocked);
+  if(!res){toast('No draw works with those rules. Remove one and try again.');return}
+  $('#app').innerHTML=`<section class="panel"><div class="drawing"><div class="deck"><i></i><i></i><i></i><i></i></div><p id="dmsg">Shuffling the envelopes…</p></div></section>`;
+  await new Promise(r=>setTimeout(r,1600));
+  const people=N.map(n=>({n,me:null}));let boxes=true;
+  if(Mail.hasCrypto()){
+    $('#dmsg').textContent=`Setting up ${N.length} private mailboxes…`;
+    try{
+      for(const p of people){const k=await Mail.newKey();const id=await Mail.create(await Mail.seal(k,Mail.emptyBox()));p.me=[id,k]}
+      const hk=await Mail.newKey();
+      D.pairs=res;D.people=people;
+      const hid=await Mail.create(await Mail.seal(hk,{ev:D.ev,people,pairs:res,hide:D.hide,blocked:D.blocked}));
+      D.host=[hid,hk];
+    }catch(e){boxes=false;people.forEach(p=>p.me=null);D.host=null}
+  }else boxes=false;
+  D.pairs=res;D.people=people;D.boxes=boxes;D.stage='send';D.night=null;D.created=Date.now();save();
+  render();
+  if(!boxes)toast('Mailboxes are offline, so wishlists are off. The draw still works!');
+  else{confetti=60;toast('Names drawn! Now send everyone their link.')}
+}
+
+/* ---------- step 2: send ---------- */
+function linkFor(p){
+  const r=D.pairs[p.n],them=D.people.find(x=>x.n===r);
+  return santaURL({v:1,g:p.n,r,e:D.ev,m:p.me,o:them?them.me:null});
+}
+const msgFor=p=>`🎅 Ho ho ho, ${p.n}! You've been drafted as a Secret Santa for ${D.ev.t}. Your secret mission is inside. Open it where nobody can see your screen:\n${linkFor(p)}`;
+function viewSend(){
+  const st=D.status||{};
+  $('#app').innerHTML=`
+  <section class="panel"><h2>📮 Names drawn!</h2>
+    <div class="sum"><span>${esc(D.ev.t)}</span>${D.ev.b?`<span>Budget ${esc(D.ev.c)}${esc(D.ev.b)}</span>`:''}${D.ev.d?`<span>${esc(fmtDate(D.ev.d))}</span>`:''}<span>${D.people.length} people</span></div>
+    <p class="sub" style="margin-top:12px">Send each person their own link, privately. ${D.boxes?'Each link opens their secret mission, their wishlist and an anonymous chat with their giftee.':'Each link opens their secret mission.'}</p>
+    <div class="links">${D.people.map((p,i)=>{const s=st[p.n]||{};return `<div class="lk"><span class="nm">${esc(p.n)}${D.hide?'':`<small>buys for ${esc(D.pairs[p.n])}</small>`}</span>
+      <span class="st">${D.boxes?`<span class="${s.opened?'y':''}">${s.opened?'✓ Opened':'Not opened yet'}</span><span class="${s.wished?'y':''}">${s.wished?'✓ Wishlist':'No wishlist'}</span>`:''}</span>
+      <div class="acts">${navigator.share?`<button class="b-gold" data-a="share" data-i="${i}">Share</button>`:''}<button class="wa" data-a="wa" data-i="${i}">WhatsApp</button><button class="b-soft" data-a="copy" data-i="${i}">Copy link</button></div></div>`}).join('')}</div>
+    ${D.boxes?'<div class="row"><button class="btn b-soft" data-a="status">↻ Check who has opened their link</button></div>':''}
+  </section>
+  ${D.host?`<section class="panel"><h2>🔑 Your host key</h2><p class="sub">Bookmark this link. It brings the Post Office back on any device, like the laptop you'll use on party night. Don't share it: it can see everything.</p>
+    <div class="hostbox"><input type="text" readonly value="${esc(hostURL())}" aria-label="Host link"><button class="btn b-gold" data-a="hostcopy">Copy</button></div></section>`:''}
+  <section class="panel"><h2>🎁 Party night</h2><p class="sub">When it's time to swap gifts: a random opening order, everyone guesses who their Santa was, then the big reveal. Right guesses earn points for the Naughty or Nice Cup.</p>
+    <div class="row"><button class="btn b-red" data-a="night">Start the gift exchange</button></div></section>
+  <p style="text-align:center;margin-top:24px"><button class="btn b-ghost" style="color:#cfe0f0" data-a="restart">Start over with a new draw</button></p>`;
+}
+async function refreshStatus(){
+  if(!D.boxes)return;toast('Checking the mailboxes…');
+  const st={};
+  await Promise.all(D.people.map(async p=>{if(!p.me)return;try{const b=await Mail.openBox(p.me);st[p.n]={opened:!!b.opened,wished:!!(b.wish&&(b.wish.love||b.wish.no||b.wish.size))}}catch(e){}}));
+  D.status=st;save();render();
+}
+
+/* ---------- party night ---------- */
+function startNight(){
+  if(!D.night){D.night={order:Party.shuffle(D.people.map(p=>p.n)),i:0,step:'intro',guess:{},right:{}};save()}
+  $('#ov').classList.add('show');drawNight();
+}
+const santaOf=n=>Object.keys(D.pairs).find(g=>D.pairs[g]===n);
+function drawNight(){
+  const N=D.night,cur=N.order[N.i],el=$('#night');
+  const order=`<div class="order">${N.order.map((n,k)=>`<span class="${k<N.i?'done':k===N.i&&N.step!=='intro'?'now':''}"><b>${k+1}</b>${esc(n)}</span>`).join('')}</div>`;
+  if(N.step==='intro'){el.innerHTML=`<h2>The Gift Exchange</h2><p class="lead">Here's the order. Open your gift, guess your Santa, then we reveal!</p>${order}<p style="color:#cfe0f0">A right guess wins 1 point for your team in the Naughty or Nice Cup.</p><div class="row c"><button class="btn b-red" data-a="ngo">Let's go!</button></div>`}
+  else if(N.step==='open'){
+    const others=D.people.map(p=>p.n).filter(n=>n!==cur);
+    el.innerHTML=`${order}<h2>${esc(cur)}, open your gift!</h2><p class="lead">Who do you think your Secret Santa is?</p>
+    <div class="guess">${others.map(n=>`<button data-a="guess" data-n="${esc(n)}" aria-pressed="${N.guess[cur]===n}">${esc(n)}</button>`).join('')}</div>
+    <div class="row c"><button class="btn b-gold" data-a="reveal" ${N.guess[cur]?'':'disabled'}>Reveal the Santa</button></div>`;
+  }
+  else if(N.step==='reveal'){
+    const s=santaOf(cur),right=N.guess[cur]===s;
+    el.innerHTML=`${order}<div class="env wiggle" id="nenv"><div class="env-back"></div><div class="letter"><small>${esc(cur)}, your Secret Santa was…</small><b>${esc(s)}</b><span class="stampline">${right?'You guessed it!':'Fooled you!'}</span></div><div class="env-front"></div><div class="env-to">To: ${esc(cur)}</div><div class="env-flap"></div><div class="seal">S</div></div>
+    <p class="lead" id="nres" style="opacity:0;transition:opacity .4s 1.2s">${right?`🎉 ${esc(cur)} guessed right! +1 for the Cup.`:`${esc(cur)} guessed ${esc(N.guess[cur])}. ${esc(cur)}: ${esc(Party.sip(1,cur))}!`}</p>
+    <div class="row c"><button class="btn b-red" data-a="nnext">${N.i<N.order.length-1?'Next: '+esc(N.order[N.i+1]):'Finish'}</button></div>`;
+    setTimeout(()=>{$('#nenv')?.classList.add('open');const r=$('#nres');if(r)r.style.opacity=1;if(right)confetti=90;bell()},500);
+  }
+  else{
+    const ok=N.order.filter(n=>N.right[n]);
+    el.innerHTML=`<h2>All gifts opened!</h2><p class="lead">${ok.length?`Sharpest detectives: ${ok.map(esc).join(', ')}.`:'Nobody guessed right. Very sneaky Santas!'}</p><div class="order">${N.order.map(n=>`<span>${esc(santaOf(n))} → ${esc(n)}</span>`).join('')}</div><div class="row c"><button class="btn b-gold" data-a="nclose">Back</button><button class="btn b-red" data-a="village">Back to the village</button></div>`;
+    confetti=120;
+  }
+}
+function scoreGuess(n){
+  const P=Party.get(),pl=P.players.find(p=>p.n===n);
+  if(pl)Party.addBonus(pl.t,1,`Guessed their Secret Santa (${n})`);
+}
+
+/* ---------- host link + routing ---------- */
+async function fromHostLink(){
+  const m=location.hash.match(/^#h=(.+)$/);if(!m)return;
+  const h=Mail.unpackLink(m[1]);history.replaceState(null,'',location.pathname);
+  if(!h||!h.id)return toast('That host link looks broken.');
+  try{const ev=await Mail.unseal(h.k,await Mail.read(h.id));D={stage:'send',ev:ev.ev,names:ev.people.map(p=>p.n),blocked:ev.blocked||[],hide:ev.hide,people:ev.people,pairs:ev.pairs,boxes:ev.people.some(p=>p.me),host:[h.id,h.k],night:null};save();render();toast('Welcome back to the Post Office!')}
+  catch(e){toast('Could not open the host key. Check your connection.')}
+}
+function render(){if(D.stage==='send'&&D.pairs)viewSend();else viewSetup()}
+
+function peopleBits(){
+  const N=names(),dup=N.length!==new Set(N.map(n=>n.toLowerCase())).size;
+  ['#blA','#blB'].forEach((id,k)=>{const sel=$(id);if(!sel)return;const v=sel.value;sel.innerHTML=N.map((n,i)=>`<option ${(N.includes(v)?n===v:i===k)?'selected':''}>${esc(n)}</option>`).join('')});
+  const d=document.querySelector('[data-a=draw]');if(d)d.disabled=N.length<3||dup;
+  const sub=document.querySelectorAll('.panel p.sub')[1];if(sub)sub.textContent=`${N.length} ${N.length===1?'person':'people'}. Everyone gives one gift and gets one gift.`;
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-name]')){D.names[+e.target.dataset.name]=e.target.value;save();peopleBits()}});
+document.addEventListener('change',e=>{if(e.target.closest('#app')&&D.stage!=='send')readSetup()});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='add'){readSetup();D.names.push('');save();render();document.querySelector(`[data-name="${D.names.length-1}"]`)?.focus()}
+  else if(a==='rm'){readSetup();D.names.splice(i,1);save();render()}
+  else if(a==='fromparty'){readSetup();D.names=Party.get().players.map(p=>p.n);save();render()}
+  else if(a==='block'){readSetup();const A=$('#blA').value,B=$('#blB').value;if(A&&B&&A!==B&&!D.blocked.some(([x,y])=>(x===A&&y===B)||(x===B&&y===A)))D.blocked.push([A,B]);save();render()}
+  else if(a==='unblock'){readSetup();D.blocked.splice(i,1);save();render()}
+  else if(a==='draw'){doDraw()}
+  else if(a==='share'){const p=D.people[i];try{await navigator.share({title:'Your Secret Santa mission',text:msgFor(p).replace(/\n.*$/,''),url:linkFor(p)})}catch(_){}}
+  else if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(msgFor(D.people[i])),'_blank','noopener')}
+  else if(a==='copy'){toast(await copy(msgFor(D.people[i]))?`Copied ${D.people[i].n}'s message and link`:'Could not copy')}
+  else if(a==='hostcopy'){toast(await copy(hostURL())?'Host link copied. Keep it safe!':'Could not copy')}
+  else if(a==='status'){refreshStatus()}
+  else if(a==='restart'){if(confirm('Start over? Everyone will need a new link.')){const keep={names:D.names,ev:D.ev,blocked:D.blocked,hide:D.hide};D={...fresh(),...keep};save();render()}}
+  else if(a==='night'){startNight()}
+  else if(a==='ngo'){D.night.step='open';save();drawNight()}
+  else if(a==='guess'){D.night.guess[D.night.order[D.night.i]]=b.dataset.n;save();drawNight()}
+  else if(a==='reveal'){const n=D.night.order[D.night.i];if(D.night.guess[n]===santaOf(n)&&!D.night.right[n]){D.night.right[n]=true;scoreGuess(n)}D.night.step='reveal';save();drawNight()}
+  else if(a==='nnext'){if(D.night.i<D.night.order.length-1){D.night.i++;D.night.step='open'}else D.night.step='done';save();drawNight()}
+  else if(a==='nclose'){$('#ov').classList.remove('show')}
+  else if(a==='village'){village()}
+});
+function village(){try{if(window.parent!==window&&window.parent.document.getElementById('frame')){window.parent.postMessage('xmas-village','*');return}}catch(e){}location.href='index.html'}
+$('#backBtn').addEventListener('click',village);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').classList.remove('show')});
+
+/* sound + snow + confetti */
+let ac=null;
+function bell(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;[[1568,.5],[2093,.7],[2637,.9]].forEach(([f,d],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.12,t+k*.12);g.gain.exponentialRampToValueAtTime(.001,t+k*.12+d);o.connect(g).connect(ac.destination);o.start(t+k*.12);o.stop(t+k*.12+d)})}catch(e){}}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],confetti=0,bits=[];
+function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;fl=Array.from({length:Math.round(innerWidth/16)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2+.6)*d,v:(Math.random()*.5+.2)*d,a:.3+Math.random()*.5}))}
+addEventListener('resize',size);size();
+function loop(){const d=devicePixelRatio||1;cx.clearRect(0,0,cv.width,cv.height);
+  for(const f of fl){f.y+=f.v;f.x+=Math.sin(f.y/60)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.fillStyle=`rgba(255,255,255,${f.a})`;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  if(confetti>0){for(let k=0;k<4;k++)bits.push({x:Math.random()*cv.width,y:-10,v:2+Math.random()*3,s:Math.random()*6,c:['#d7263d','#f6c453','#2f9e5b','#fff'][k]});confetti--}
+  bits=bits.filter(b=>b.y<cv.height);for(const b of bits){b.y+=b.v*d;b.s+=.1;cx.fillStyle=b.c;cx.fillRect(b.x+Math.sin(b.s)*6*d,b.y,8*d,12*d*Math.abs(Math.cos(b.s)))}
+  if(!still)requestAnimationFrame(loop)}
+try{loop()}catch(e){}
+
+render();fromHostLink();
+if(D.stage==='send'&&D.boxes)refreshStatus();
+if(new URLSearchParams(location.search).get('night')==='1'&&D.pairs)startNight();
+}
+</script>
+</body>
+</html>

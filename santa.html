@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Secret Santa mission 🎅</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A sealed envelope from Santa's Post Office. Open it where nobody can see your screen.">
+<meta property="og:title" content="Your Secret Santa mission 🎅">
+<meta property="og:description" content="A sealed envelope from Santa's Post Office. Open it where nobody can see your screen.">
+<meta name="theme-color" content="#0a1626">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/envelope.css">
+<script src="js/mail.js"></script>
+<style>
+/* VOICE: a private letter from the North Pole: hushed, magical, a little mischievous.
+   COLOUR and TYPE: midnight navy sky, pillar-box red envelope, brass wax seal, parchment; Mountains of Christmas and Fredoka. */
+:root{color-scheme:dark;--ink:#fff8ec;--gold:#f6c453;--cink:#2f1a17;--muted:#7b6158}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(ellipse 90% 45% at 50% 0%,#1d3a5c,transparent 70%),linear-gradient(#0a1626,#050b14);background-attachment:fixed}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:48px}
+button:disabled{opacity:.5}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.wrap{position:relative;z-index:1;max-width:560px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px 60px}
+.top{text-align:center;padding-top:10px}
+.top .eyebrow{display:inline-block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#cfe0f0;border:1px solid #ffffff2a;border-radius:999px;padding:3px 14px}
+.top h1{font-size:clamp(38px,11vw,56px);margin-top:12px;background:linear-gradient(180deg,#fff4c4,#f6c453 45%,#c98a1e 62%,#ffe59a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0610)}
+.top p{color:#cfe0f0;margin:8px 0 0}
+.env{cursor:pointer}
+.tap{text-align:center;margin-top:6px}
+.tap button{padding:0 34px;font-size:20px;font-weight:600;color:#3a2408;background:linear-gradient(#fff0b0,#f6c453 45%,#d9a02e);box-shadow:inset 0 2px 0 #fff8,0 5px 0 #8a5d17,0 12px 24px #0006}
+.tap small{display:block;color:#cfe0f0;margin-top:12px}
+.after{opacity:0;transform:translateY(20px);transition:opacity .6s 1.4s,transform .6s 1.4s;pointer-events:none}
+.revealed .after{opacity:1;transform:none;pointer-events:auto}
+.card{background:radial-gradient(120% 60% at 50% 0%,#fffdf7,#fbf0dc);color:var(--cink);border-radius:22px;padding:20px 18px;margin:16px 0;box-shadow:0 0 0 4px #8e1022,0 0 0 6px #f6c453,0 20px 40px #0008}
+.card h2{font-size:30px;color:#9a1227;margin-bottom:6px}
+.card p{margin:6px 0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.fact{background:#fff;border:2px solid #f0e2c8;border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 #e9d8b8}
+.fact small{display:block;color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.fact b{font-size:22px}
+.fact.wide{grid-column:1/-1}.fact.wide b{font-size:17px;font-weight:500}
+.wl{display:grid;gap:8px;margin-top:8px}
+.wl div{background:#fff;border:2px solid #f0e2c8;border-radius:14px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wl div small{display:block;color:var(--muted);font-weight:600;font-size:13px;white-space:normal}
+.empty{color:var(--muted);font-style:italic}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+textarea,input[type=text]{font:inherit;width:100%;padding:11px 13px;border-radius:14px;border:2px solid #e6d3b0;background:#fff;color:var(--cink)}
+textarea{min-height:76px;resize:vertical}
+.btn{padding:0 22px;font-weight:600;font-size:17px}
+.b-red{color:#fff;background:linear-gradient(#ec4a63,#c81a37 50%,#9a1227);box-shadow:inset 0 2px 0 #ffffff44,0 4px 0 #6e0a1a}
+.b-soft{background:#fff;color:var(--cink);border:2px solid #f0e2c8;box-shadow:0 3px 0 #e9d8b8}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.thread{display:grid;gap:8px;margin-top:10px}
+.msg{max-width:86%;padding:8px 14px;border-radius:18px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg small{display:block;font-size:12px;opacity:.7}
+.msg.s{justify-self:start;background:#fff;border:2px solid #f0e2c8;border-bottom-left-radius:6px}
+.msg.m{justify-self:end;background:#9a1227;color:#fff;border-bottom-right-radius:6px}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1}
+.ask button{flex:none}
+.saved{color:#1b6b3c;font-weight:600}
+.note{color:#cfe0f0;text-align:center;font-size:14px;margin-top:24px}
+.broken{text-align:center;padding-top:20vh}
+.broken h1{font-size:44px}
+.replay{display:block;margin:6px auto 0;background:transparent;color:#cfe0f0;text-decoration:underline;font-size:15px;min-height:36px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap" id="app"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=Mail.unpackLink(location.hash);
+const app=$('#app');
+let confetti=0;
+
+if(!L||!L.g||!L.r){
+  app.innerHTML=`<div class="broken"><h1>🎅 Hmm…</h1><p>This envelope looks damaged. Ask your host to send your link again, and copy the whole thing.</p></div>`;
+}else{
+  const seenKey='xv-seen-'+L.g+'-'+L.r;
+  const seen=(()=>{try{return localStorage.getItem(seenKey)==='1'}catch(e){return false}})();
+  const E=L.e||{};
+  const fmtDate=d=>{if(!d)return'';try{return new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}};
+  const boxes=!!(L.m&&L.o&&Mail.hasCrypto());
+  document.title=`${L.g}, your Secret Santa mission 🎅`;
+
+  app.innerHTML=`
+  <header class="top"><span class="eyebrow">Santa's Post Office</span><h1>A letter for ${esc(L.g)}</h1><p>${esc(E.t||'Secret Santa')}</p><p id="hint">Strictly private. Check nobody can see your screen.</p></header>
+  <div class="env wiggle" id="env" role="button" tabindex="0" aria-label="Open the envelope">
+    <div class="env-back"></div>
+    <div class="letter"><small>Ho ho ho, ${esc(L.g)}! You are the Secret Santa for…</small><b>${esc(L.r)}</b><span class="stampline">Top secret · North Pole</span></div>
+    <div class="env-front"></div><div class="env-to">To: ${esc(L.g)}</div><div class="env-flap"></div><div class="seal">S</div>
+  </div>
+  <div class="tap" id="tap"><button id="openBtn">Break the seal</button><small>Tap the envelope or the button</small></div>
+  <div class="after">
+    <section class="card"><h2>Your mission</h2>
+      <p>Find a gift <b>${esc(L.r)}</b> will love. Keep it secret. Don't put your name on it.</p>
+      <div class="facts">${E.b?`<div class="fact"><small>Budget</small><b>${esc(E.c||'')}${esc(E.b)}</b></div>`:''}${E.d?`<div class="fact"><small>Gift exchange</small><b style="font-size:17px">${esc(fmtDate(E.d))}</b></div>`:''}${E.n?`<div class="fact wide"><small>From the host</small><b>${esc(E.n)}</b></div>`:''}</div>
+    </section>
+    ${boxes?`
+    <section class="card"><h2>${esc(L.r)}'s wishlist</h2><div id="theirWish"><p class="empty">Opening their mailbox…</p></div></section>
+    <section class="card"><h2>Ask ${esc(L.r)} anonymously</h2><p>Need a size or a favourite colour? Ask here. They'll see it came from "your Secret Santa", never from you.</p>
+      <div class="thread" id="toThem"></div>
+      <form class="ask" id="askForm"><input type="text" id="askIn" maxlength="200" placeholder="e.g. Gin or rum?" aria-label="Question for ${esc(L.r)}"><button class="btn b-red" type="submit">Send</button></form></section>
+    <section class="card"><h2>Your wishlist</h2><p>Your Secret Santa sees this, and only them. Help them out!</p>
+      <label class="f" for="wLove">I'd love…</label><textarea id="wLove" maxlength="400" placeholder="Books, hot sauce, anything with cats…"></textarea>
+      <label class="f" for="wNo">Please, no…</label><textarea id="wNo" maxlength="300" placeholder="Candles. I have 40 candles."></textarea>
+      <label class="f" for="wSize">Sizes and details</label><input type="text" id="wSize" maxlength="160" placeholder="M tops, size 39 shoes, no nuts">
+      <div class="row"><button class="btn b-red" id="saveWish">Save my wishlist</button><span id="wishMsg"></span></div></section>
+    <section class="card"><h2>Messages from your Santa</h2><div class="thread" id="fromSanta"><p class="empty">No questions yet.</p></div>
+      <form class="ask" id="replyForm" hidden><input type="text" id="replyIn" maxlength="200" placeholder="Reply to your Santa" aria-label="Reply to your Secret Santa"><button class="btn b-red" type="submit">Reply</button></form></section>`
+    :`<section class="card"><h2>Wishlists</h2><p>Wishlists are switched off for this exchange. Do some subtle detective work instead!</p></section>`}
+    <p class="note">Keep this link to yourself. Lost it? Ask your host for a new copy.</p>
+    <button class="replay" id="replay">Close the envelope again</button>
+  </div>`;
+
+  const env=$('#env');
+  function open(){
+    if(document.body.classList.contains('revealed'))return;
+    env.classList.add('open');document.body.classList.add('revealed');$('#tap').style.display='none';
+    $('#hint').textContent='Shhh. Your secret is safe with us.';
+    try{localStorage.setItem(seenKey,'1')}catch(e){}
+    setTimeout(()=>{confetti=110;bell()},900);
+    if(boxes)markOpened();
+  }
+  env.addEventListener('click',open);env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+  $('#openBtn').addEventListener('click',open);
+  $('#replay').addEventListener('click',()=>{env.classList.remove('open');document.body.classList.remove('revealed');$('#tap').style.display='';try{localStorage.removeItem(seenKey)}catch(e){}scrollTo({top:0,behavior:'smooth'})});
+  if(seen){env.classList.add('open');document.body.classList.add('revealed');$('#tap').style.display='none';$('#hint').textContent='Welcome back, Santa.'}
+
+  /* mailboxes */
+  const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  async function markOpened(){try{await Mail.changeBox(L.m,b=>{if(!b.opened)b.opened=Date.now()})}catch(e){}}
+  async function loadThem(){
+    try{const b=await Mail.openBox(L.o);const w=b.wish||{};
+      $('#theirWish').innerHTML=(w.love||w.no||w.size)?`<div class="wl">${w.love?`<div><small>They'd love</small>${esc(w.love)}</div>`:''}${w.no?`<div><small>Please, no</small>${esc(w.no)}</div>`:''}${w.size?`<div><small>Sizes and details</small>${esc(w.size)}</div>`:''}</div>`:`<p class="empty">Nothing yet. Check back later, or ask them below.</p>`;
+      $('#toThem').innerHTML=(b.thread||[]).map(m=>`<div class="msg ${m.f==='s'?'m':'s'}"><small>${m.f==='s'?'You':esc(L.r)} · ${ago(m.at)}</small>${esc(m.t)}</div>`).join('');
+    }catch(e){$('#theirWish').innerHTML='<p class="empty">Couldn\'t reach the mailbox. Check your connection and reload.</p>'}
+  }
+  async function loadMine(){
+    try{const b=await Mail.openBox(L.m);const w=b.wish||{};
+      if(document.activeElement?.tagName!=='TEXTAREA'&&document.activeElement?.id!=='wSize'){$('#wLove').value=w.love||'';$('#wNo').value=w.no||'';$('#wSize').value=w.size||''}
+      const t=b.thread||[];
+      $('#fromSanta').innerHTML=t.length?t.map(m=>`<div class="msg ${m.f==='s'?'s':'m'}"><small>${m.f==='s'?'Your Secret Santa':'You'} · ${ago(m.at)}</small>${esc(m.t)}</div>`).join(''):'<p class="empty">No questions yet.</p>';
+      $('#replyForm').hidden=!t.some(m=>m.f==='s');
+    }catch(e){}
+  }
+  if(boxes){
+    loadThem();loadMine();if(seen)markOpened();
+    setInterval(()=>{if(document.visibilityState==='visible'&&document.body.classList.contains('revealed')){loadThem();loadMine()}},30000);
+    $('#saveWish').addEventListener('click',async e=>{
+      const btn=e.currentTarget;btn.disabled=true;$('#wishMsg').textContent='Saving…';
+      try{await Mail.changeBox(L.m,b=>{b.wish={love:$('#wLove').value.trim(),no:$('#wNo').value.trim(),size:$('#wSize').value.trim()};b.wished=Date.now();if(!b.opened)b.opened=Date.now()});$('#wishMsg').innerHTML='<span class="saved">Saved! Your Santa can see it now.</span>'}
+      catch(err){$('#wishMsg').textContent='Couldn\'t save. Try again in a moment.'}
+      btn.disabled=false;
+    });
+    $('#askForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#askIn').value.trim();if(!t)return;$('#askIn').value='';
+      try{await Mail.changeBox(L.o,b=>{b.thread=[...(b.thread||[]),{f:'s',t,at:Date.now()}].slice(-40)});loadThem()}catch(err){$('#askIn').value=t;alert('Couldn\'t send. Try again in a moment.')}});
+    $('#replyForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('#replyIn').value.trim();if(!t)return;$('#replyIn').value='';
+      try{await Mail.changeBox(L.m,b=>{b.thread=[...(b.thread||[]),{f:'m',t,at:Date.now()}].slice(-40)});loadMine()}catch(err){$('#replyIn').value=t;alert('Couldn\'t send. Try again in a moment.')}});
+  }
+}
+
+/* bell, snow, confetti */
+let ac=null;
+function bell(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;[[1568,.5],[2093,.7],[2637,.9]].forEach(([f,d],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.1,t+k*.12);g.gain.exponentialRampToValueAtTime(.001,t+k*.12+d);o.connect(g).connect(ac.destination);o.start(t+k*.12);o.stop(t+k*.12+d)})}catch(e){}}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('#snow'),cx=cv.getContext('2d');let fl=[],bits=[];
+function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;fl=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2+.6)*d,v:(Math.random()*.5+.2)*d,a:.3+Math.random()*.5}))}
+addEventListener('resize',size);size();
+function loop(){const d=devicePixelRatio||1;cx.clearRect(0,0,cv.width,cv.height);
+  for(const f of fl){f.y+=f.v;f.x+=Math.sin(f.y/60)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.fillStyle=`rgba(255,255,255,${f.a})`;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  if(confetti>0){for(let k=0;k<4;k++)bits.push({x:Math.random()*cv.width,y:-10,v:2+Math.random()*3,s:Math.random()*6,c:['#d7263d','#f6c453','#2f9e5b','#fff'][k]});confetti--}
+  bits=bits.filter(b=>b.y<cv.height);for(const b of bits){b.y+=b.v*d;b.s+=.1;cx.fillStyle=b.c;cx.fillRect(b.x+Math.sin(b.s)*6*d,b.y,7*d,11*d*Math.abs(Math.cos(b.s)))}
+  if(!still)requestAnimationFrame(loop)}
+try{loop()}catch(e){}
+}
+</script>
+</body>
+</html>

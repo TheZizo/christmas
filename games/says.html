@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Says · Last Elf Standing</title>
+<script src="../js/party.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud and physical, the whole party plays standing up, drink in hand; huge words, rich and festive.
+   IDEA: Santa's red velvet coat: fluffy fur trim on top, a stitched leather belt across the middle, the command shown on a polished gold buckle.
+   PICTURE: the gold buckle card with the action picture and the command, then a do it / don't move strip.
+   COLOUR and TYPE: velvet red, snow-white fur, black leather, polished gold; Mountains of Christmas titles, Fredoka body.
+   LAYOUT: fur header, belt and buckle in the middle, team snowball cards along the bottom. */
+:root{color-scheme:dark;--coat:#b3122e;--coat2:#6e0a1a;--fur:#fbf7f0;--belt:#151012;--gold:#f6c453;--ink:#fff8ec;--card:#fffaf0;--cink:#2f1a17;--ok:#2f9e5b;--no:#3b3f46;--ovbg:#3a0610c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse 80% 60% at 50% 42%,#d8233f,transparent 70%),repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 6px),repeating-linear-gradient(45deg,#00000010 0 2px,transparent 2px 6px),linear-gradient(#a8102b,#5c0816);background-attachment:fixed}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.4;cursor:not-allowed}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+
+<style>
+.furwrap{position:relative;z-index:2;filter:drop-shadow(0 10px 12px #0007)}
+.fur{color:var(--cink);padding:14px max(3vw,16px) 30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;
+  background:radial-gradient(#e7dfd2 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(#ffffff 1.6px,transparent 2.2px) 3px 4px/9px 9px,linear-gradient(#ffffff,#f1ebe1);
+  -webkit-mask:radial-gradient(16px at 50% 100%,#0000 96%,#000 100%) 0 0/34px 100% repeat-x;mask:radial-gradient(16px at 50% 100%,#0000 96%,#000 100%) 0 0/34px 100% repeat-x}
+.fur h1{font-size:clamp(38px,4.6vw,58px);background:linear-gradient(180deg,#e8324f,#b3122e 55%,#7d0b20);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #f6c45388)}
+.stat{display:flex;flex-wrap:wrap;gap:10px;margin-inline-start:auto;align-items:center}
+.stat span{background:#fff;border:2px solid #eadfcd;border-radius:999px;padding:6px 16px;font-weight:600;font-size:clamp(15px,1.3vw,19px);box-shadow:0 3px 0 #e2d6c2}
+.stat .lvl{color:#fff;border-color:#9a1227;background:linear-gradient(#e0334f,#a8122b);box-shadow:0 3px 0 #6e0a1a}
+.ctl{color:#ffe7a8;padding:0 20px;font-size:17px;font-weight:600;border-radius:999px;background:linear-gradient(#3a2e30,#151012);box-shadow:inset 0 1px 0 #ffffff22,0 3px 0 #000}
+.ghost{background:transparent;border:2px solid #0002;color:var(--cink);padding:0 16px;font-size:16px;border-radius:999px}
+</style>
+<div class="furwrap"><header class="fur">
+  <h1>Santa Says</h1><span class="tag">Last Elf Standing</span>
+  <div class="stat" aria-live="polite"><span class="lvl" id="lvl">Level 1</span><span id="cnt"></span>
+    <button class="ctl" data-a="pause" id="pauseBtn">Pause</button><button class="ctl" data-a="next" id="nextBtn">Next</button><button class="ghost" data-a="new">New game</button><button class="ghost" data-a="village">Village</button></div>
+</header></div>
+
+<style>
+.stage{position:relative;z-index:1;flex:1;display:grid;place-items:center;padding:14px max(3vw,16px) 6px}
+.belt{position:absolute;left:0;right:0;top:50%;height:clamp(100px,17vh,160px);transform:translateY(-50%);background:linear-gradient(#352a2c,#1a1416 18%,var(--belt) 50%,#0a0708 100%);box-shadow:0 10px 24px #0008,inset 0 2px 0 #ffffff14}
+.belt::before,.belt::after{content:"";position:absolute;left:0;right:0;border-top:2px dashed #7a6656}
+.belt::before{top:12px}.belt::after{bottom:12px}
+.buckle{position:relative;width:min(780px,100%);min-height:clamp(300px,48vh,470px);color:var(--cink);border-radius:30px;border:18px solid transparent;
+  background:radial-gradient(120% 80% at 50% 0%,#fffdf7,#f8ecd5) padding-box,linear-gradient(135deg,#fff3c0,#e2ad3c 22%,#8a5d17 45%,#f6c453 62%,#b8862c 80%,#ffe59a) border-box;
+  box-shadow:inset 0 0 0 3px #a37a1f,0 0 0 3px #5c3d0c,0 30px 60px #000b,0 0 80px #f6c45333;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 24px}
+.who{display:flex;align-items:center;gap:10px;font-size:clamp(22px,2.6vw,32px);font-weight:700;color:#9a1227;min-height:1.4em}
+.who i{font-style:normal;font-size:1.6em;filter:drop-shadow(0 4px 6px #0003)}
+.pic{font-size:clamp(100px,16vw,190px);line-height:1.1;filter:drop-shadow(0 12px 16px #0003)}
+.cmd{font-size:clamp(38px,5.4vw,76px);font-weight:700;line-height:1.05;text-wrap:balance}
+.listen{font-size:clamp(110px,17vw,200px);line-height:1.1;animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+.buckle.fresh{animation:bpop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bpop{from{transform:scale(.88)}}
+.verdict{position:relative;z-index:1;margin-top:14px;min-height:66px;display:grid;place-items:center}
+.verdict span{display:inline-block;padding:10px 34px;border-radius:999px;font-size:clamp(22px,2.8vw,34px);font-weight:700;animation:vin .3s ease-out}
+@keyframes vin{from{transform:translateY(10px);opacity:0}}
+.verdict .do{color:#fff;background:linear-gradient(#45c078,#2f9e5b 50%,#23804a);box-shadow:inset 0 2px 0 #ffffff55,0 5px 0 #1b6b3c,0 12px 24px #0006}
+.verdict .do::before{content:"✓  "}
+.verdict .dont{color:#fff;background:linear-gradient(#4b5059,#2b2f36);box-shadow:inset 0 2px 0 #ffffff22,0 5px 0 #111,0 12px 24px #0006}
+.verdict .dont::before{content:"✕  "}
+.intro .rule{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:12px 0}
+.intro .rule div{background:#fff;border:2px solid #f0e2c8;border-radius:20px;padding:12px 20px;font-size:22px;font-weight:600;box-shadow:0 4px 0 #e9d8b8}
+.intro .rule b{display:block;font-size:30px}
+</style>
+<main class="stage">
+  <div class="belt" aria-hidden="true"></div>
+  <div class="buckle" id="buckle" aria-live="assertive"></div>
+</main>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+
+<style>
+.teams{position:relative;z-index:1;display:grid;gap:14px;padding:12px max(3vw,16px) 22px}
+.tm{position:relative;color:var(--ink);text-align:center;min-height:100px;padding:12px 12px 10px;border-radius:22px;border:2px solid #f6c45355;background:linear-gradient(160deg,#5c0b1c,#3a0611);box-shadow:inset 0 1px 0 #ffffff1c,0 10px 20px #0007;transition:transform .15s,border-color .2s}
+.tm:not(:disabled):hover{border-color:var(--gold);transform:translateY(-2px)}
+.tm .nm{display:block;font-size:clamp(18px,1.8vw,24px);font-weight:700;overflow-wrap:anywhere}
+.lives{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:8px}
+.lives b{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6eef5 50%,#9fb6c9);box-shadow:0 3px 4px #0005}
+.lives b.gone{background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff30}
+.tm small{display:block;font-size:14px;color:#ffd9de;margin-top:6px}
+.tm.out{color:#1f3c52;border-color:#fff;cursor:default;background:radial-gradient(circle at 20% 20%,#ffffffcc 0 2px,transparent 3px) 0 0/22px 22px,linear-gradient(160deg,#eaf5fc,#b9d7ec)}
+.tm.out small{color:#1f3c52;font-weight:600}
+.tm.out:disabled{opacity:1}
+.tm.hit{animation:hit .45s}
+@keyframes hit{30%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;color:#fff;border-radius:999px;padding:8px 10px 8px 22px;display:flex;align-items:center;gap:12px;font-size:17px;background:linear-gradient(#3a2e30,#151012);border:1px solid #f6c45355;box-shadow:0 10px 24px #0008}
+.toast button{min-height:40px;color:#3a2408;padding:0 18px;font-weight:700;border-radius:999px;background:linear-gradient(#fff0b0,#f6c453 45%,#d9a02e)}
+.tag{font-weight:700;color:#fff;background:linear-gradient(#2b2224,#151012);border-radius:999px;padding:4px 16px;font-size:clamp(14px,1.3vw,18px);box-shadow:0 3px 0 #000}
+body.compact .tm{min-height:0;padding:7px 10px 8px}body.compact .lives{margin-top:4px}body.compact .buckle{min-height:clamp(230px,36vh,380px)}body.compact .buckle .pic{font-size:clamp(70px,10vw,120px)}body.compact .teams{gap:10px;padding-bottom:12px}body.compact .verdict{margin-top:6px;min-height:58px}
+.tm .tmt{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
+.tm{border-top:6px solid var(--tc,#f6c453)}
+.help{position:relative;z-index:1;text-align:center;color:#ffd9de;font-size:15px;margin:0 0 4px;text-shadow:0 1px 2px #0008}
+</style>
+<p class="help" id="help">Host: tap a player the moment they get caught. Keys 1 to 9 work too.</p>
+<section class="teams" id="teams" aria-label="Teams"></section>
+<div id="toastBox"></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,var(--ovbg,#2a0610b8),#0c0204e6);backdrop-filter:blur(4px)}
+.ov.show{display:grid}
+.card{position:relative;background:radial-gradient(120% 70% at 50% 0%,#fffdf7,#fbf0dc);color:var(--cink);border-radius:30px;width:min(920px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:clamp(24px,3vw,40px) clamp(18px,3vw,40px);text-align:center;
+  box-shadow:0 0 0 6px #1f6b45,0 0 0 9px #f6c453,0 0 0 12px #1f6b45,0 40px 90px #000d;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.card::before,.card::after{content:"";position:absolute;top:-6px;width:118px;height:80px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cpath d='M60 42Q44 20 20 24Q25 30 16 34Q25 38 18 45Q28 46 23 55Q44 60 60 42Z' fill='%232a8551'/%3E%3Cpath d='M60 42Q76 20 100 24Q95 30 104 34Q95 38 102 45Q92 46 97 55Q76 60 60 42Z' fill='%231f6b45'/%3E%3Cpath d='M60 42Q40 34 24 32M60 42Q80 34 96 32' stroke='%23164d31' stroke-width='2' fill='none'/%3E%3Ccircle cx='53' cy='45' r='7' fill='%23d7263d'/%3E%3Ccircle cx='67' cy='45' r='7' fill='%23c81a37'/%3E%3Ccircle cx='60' cy='36' r='7' fill='%23e03450'/%3E%3Ccircle cx='58' cy='34' r='2' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='51' cy='43' r='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") center/contain no-repeat}
+.card::before{left:-10px;transform:rotate(-18deg)}
+.card::after{right:-10px;transform:rotate(18deg) scaleX(-1)}
+@keyframes pop{from{transform:scale(.7) translateY(20px);opacity:0}}
+.kind{display:inline-block;background:linear-gradient(#e0334f,#a8122b);color:#fff;font-weight:600;padding:6px 32px;font-size:17px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);filter:drop-shadow(0 2px 2px #0004)}
+.card h2{font-size:clamp(38px,4.8vw,58px);margin:12px 0 8px;color:#9a1227;text-shadow:0 2px 0 #f6c45366}
+.card .big{font-size:clamp(24px,3vw,34px);font-weight:600;margin:8px 0;text-wrap:balance}
+.pic{font-size:clamp(110px,18vw,190px);line-height:1.1;margin:6px 0;filter:drop-shadow(0 12px 18px #0003)}
+.scr{font-size:clamp(40px,6vw,68px);font-weight:700;letter-spacing:.18em;color:#9a1227;background:#fff;border:2px dashed #e9c98a;border-radius:20px;padding:8px 18px;display:inline-block}
+.ans{font-size:clamp(28px,4vw,46px);font-weight:700;color:#1b6b3c;min-height:1.3em;margin:6px 0}
+.pts{color:#7b6158;font-size:18px}
+.timer{display:inline-grid;place-items:center;min-width:2.2em;height:2.2em;margin-top:8px;border-radius:50%;font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;color:#9a1227;background:#fff;border:4px solid #f6c453;box-shadow:0 5px 0 #e9d8b8}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+.row button{padding:0 30px;font-size:22px;font-weight:600;min-height:60px;border-radius:999px}
+.row button:disabled{opacity:.4;cursor:not-allowed}
+.b-ok{color:#fff;background:linear-gradient(#45c078,#2f9e5b 50%,#23804a);box-shadow:inset 0 2px 0 #ffffff55,0 5px 0 #1b6b3c,0 10px 20px #0003}
+.b-no,.b-red{color:#fff;background:linear-gradient(#ec4a63,#c81a37 50%,#9a1227);box-shadow:inset 0 2px 0 #ffffff44,0 5px 0 #6e0a1a,0 10px 20px #0003}
+.b-gold{color:#3a2408;background:linear-gradient(#fff0b0,#f6c453 45%,#d9a02e);box-shadow:inset 0 2px 0 #fff8,0 5px 0 #8a5d17,0 10px 20px #0003}
+.b-soft{background:#fff;color:var(--cink);border:2px solid #f0e2c8!important;box-shadow:0 4px 0 #e9d8b8}
+.hint{color:#7b6158;font-size:16px;margin:6px 0 0}
+.setup label{display:block;font-weight:600;margin:16px 0 8px}
+.seg{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.seg button{background:#fff;color:var(--cink);padding:0 20px;font-size:19px;border:2px solid #f0e2c8;border-radius:999px;box-shadow:0 3px 0 #e9d8b8}
+.seg button[aria-pressed=true]{color:#fff;background:linear-gradient(#e0334f,#a8122b);border-color:#a8122b;box-shadow:0 3px 0 #6e0a1a}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.names input{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid #e6d3b0;background:#fff;color:var(--cink);width:100%}
+.stu{display:flex;justify-content:center;align-items:center;gap:16px}.stu button{width:64px;min-height:64px;font-size:32px;font-weight:700;background:#fff;border:2px solid #f0e2c8;color:var(--cink);border-radius:50%;box-shadow:0 3px 0 #e9d8b8}.stu output{font-size:52px;font-weight:700;min-width:2.2ch;font-variant-numeric:tabular-nums}.quick{margin-top:10px}.quick button{min-height:40px;padding:0 14px;font-size:17px}
+.rules{display:grid;gap:12px;margin:16px 0;text-align:left}
+.rules div{display:flex;align-items:center;gap:16px;background:#fff;border:2px solid #f0e2c8;border-radius:20px;padding:12px 18px;font-size:clamp(20px,2.4vw,28px);font-weight:600;box-shadow:0 4px 0 #e9d8b8}
+.rules b{flex:none;position:relative;width:52px;height:52px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#ff8fa0,#d7263d 50%,#7d0b20)}
+.rules b::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:9px;margin-left:-7px;border-radius:2px;background:linear-gradient(#ffe597,#c9952f)}
+.bets{display:grid;gap:10px;margin-top:16px;text-align:left}
+.bet{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:2px solid #f0e2c8;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 #e9d8b8}
+.bet .nm{flex:1 1 150px;font-weight:600;font-size:22px;overflow-wrap:anywhere}
+.bet .nm small{display:block;font-weight:400;font-size:16px;color:#7b6158}
+.bet .v{font-size:34px;font-weight:700;min-width:2.2em;text-align:center;color:#9a1227;font-variant-numeric:tabular-nums}
+.bet button{min-width:56px;font-size:24px;font-weight:700;background:#fbf3e3;color:var(--cink);border:2px solid #f0e2c8;border-radius:999px}
+.bet button[aria-pressed=true].y{background:linear-gradient(#45c078,#2f9e5b);color:#fff;border-color:#2f9e5b}
+.bet button[aria-pressed=true].x{background:linear-gradient(#ec4a63,#c81a37);color:#fff;border-color:#c81a37}
+@media(max-width:600px){.card::before,.card::after{width:80px;height:54px}}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;text-align:left}
+.rt{background:#fff;border:2px solid #f0e2c8;border-left:8px solid var(--tc);border-radius:16px;padding:10px 14px;box-shadow:0 3px 0 #e9d8b8}
+.rt b{display:block;font-size:20px}.rt span{color:#7b6158;font-size:16px}
+
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=Party.esc, shuffle=Party.shuffle;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card=$('#card'),ov=$('#ov');
+
+const CMDS=[['🥂','raise your glass'],['🍷','take a sip'],['🤝','high-five the person next to you'],['🫶','make a heart with your hands'],['💃','do your best elf dance'],['🦌','make reindeer antlers'],['🕺','do the floss'],['🎸','air-guitar your favourite Christmas song'],['🙈','cover your eyes'],['👃','touch your nose'],['🦩','stand on one leg'],['🔄','spin around'],['😘','blow a kiss to the host'],['🥶','shiver like you lost your coat'],['🎅','say ho ho ho'],['🤫','whisper Merry Christmas'],['💁','strike a pose'],['🧎','get down on one knee'],['🙌','put your hands up'],['🤳','pretend to take a selfie'],['🫡','salute Santa'],['😴','pretend to fall asleep after dinner'],['🎤','sing the first line of a carol'],['🧘','do a yoga pose'],['🐧','waddle like a penguin'],['🤠','ride an invisible reindeer'],['🫨','shake like a snow globe'],['👉','point at the youngest person here'],['☝️','point at who will be the drunkest tonight'],['😉','wink at someone'],['🍑','do a little twerk'],['🎁','pretend to open a terrible present'],['😱','gasp dramatically'],['👏','clap three times'],['🙃','touch your toes'],['🔔','ring an invisible bell'],['🥳','cheer like it\'s midnight'],['🫣','hide behind your hands'],['🧍','freeze like a statue'],['🦒','stretch as tall as you can']];
+const SPEED=[5200,4400,3700,3100,2600];
+const LENGTHS={short:30,medium:50,long:80};
+const PER_LEVEL=10;
+
+/* sound + voice */
+let ac=null;
+function tone(notes,type='triangle'){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;notes.forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const jingle=()=>tone([[659,.18],[659,.18],[659,.34],[659,.18],[659,.18],[659,.34],[659,.18],[784,.18],[523,.18],[587,.18],[659,.5]]);
+const buzz=()=>tone([[180,.3],[140,.45]],'sawtooth');
+const chime=()=>tone([[1320,.12]]);
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=.95;u.pitch=.8;speechSynthesis.speak(u)}catch(e){}}
+
+/* state */
+let G=null,tNext=null,tReveal=null,undo=null;
+const save=()=>{try{localStorage.setItem('xv-says',JSON.stringify(G))}catch(e){}};
+const levelOf=i=>Math.min(SPEED.length,Math.floor(i/PER_LEVEL)+1);
+const alive=()=>G.ps.filter(t=>t.lives>0);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+function speakerFor(level){
+  const santa=Math.random()>(level===1?.32:level===2?.38:.44);
+  if(santa)return{santa:true,label:'Santa says',face:'🎅'};
+  const tricks=[{label:'',face:''}];
+  if(level>=2)tricks.push({label:'The Grinch says',face:'💚'},{label:'Mrs Claus says',face:'🤶'},{label:'Rudolph says',face:'🦌'});
+  if(level>=3)tricks.push({label:'Satan says',face:'😈'},{label:'Santa said',face:'🎅'},{label:'Sauna says',face:'🧖'});
+  if(level>=4)tricks.push({label:'Santa slurs',face:'🥴'});
+  return{santa:false,...tricks[Math.floor(Math.random()*tricks.length)]};
+}
+
+function renderTeams(){
+  const n=G.ps.length,cols=n<=4?n:n<=8?Math.ceil(n/2):Math.ceil(n/3);
+  $('#teams').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  document.body.classList.toggle('compact',n>4);
+  $('#teams').innerHTML=G.ps.map((t,i)=>{
+    const out=t.lives<=0,tm=G.teams[t.t]||{};
+    return `<button class="tm${out?' out':''}" style="--tc:${tm.c||'#f6c453'}" data-a="hit" data-t="${i}" ${out?'disabled':''} aria-label="${esc(t.n)}: ${t.lives} snowballs left. Tap if they got caught."><span class="nm">${esc(t.n)}</span>${G.solo?'':`<span class="tmt">${esc((tm.e||'')+' '+(tm.n||''))}</span>`}<span class="lives">${Array.from({length:t.max},(_,k)=>`<b class="${k<t.lives?'':'gone'}"></b>`).join('')}</span>${out?`<small>Frozen! Now a spotter.</small>`:''}</button>`;
+  }).join('');
+  $('#lvl').textContent='Level '+levelOf(G.i);
+  $('#cnt').textContent=`${Math.min(G.i,G.total)} / ${G.total}`;
+  $('#pauseBtn').textContent=G.running?'Pause':'Play';
+}
+
+function showCmd(){
+  const c=G.cur,b=$('#buckle');
+  const text=(c.sp.label?c.sp.label+': ':'')+c.cmd[1]+'!';
+  let h='';
+  if(G.show==='listen'&&!c.revealed)h=`<div class="listen" aria-hidden="true">👂</div><div class="cmd">Listen!</div>`;
+  else{
+    if(G.show==='pics')h+=`<div class="who">${c.sp.face?`<i>${c.sp.face}</i>`:''}</div><div class="pic" aria-hidden="true">${c.cmd[0]}</div>`;
+    h+=`<div class="cmd">${esc(cap(text))}</div>`;
+  }
+  b.innerHTML=h;b.classList.remove('fresh');void b.offsetWidth;b.classList.add('fresh');
+  $('#verdict').innerHTML=c.revealed?(c.sp.santa?'<span class="do">Santa said it. Do it!</span>':`<span class="dont">${c.sp.label?esc(c.sp.label.replace(/ (says|said|slurs|sez)$/,''))+' is not Santa.':'Nobody said Santa says.'} Don't move!</span>`):'';
+}
+
+function clearTimers(){clearTimeout(tNext);clearTimeout(tReveal)}
+function next(){
+  clearTimers();
+  if(!G||G.phase!=='play')return;
+  if(G.i>=G.total){endGame();return}
+  const level=levelOf(G.i);
+  if(level>(G.shown||1)){G.shown=level;levelCard(level);if(G.running)tNext=setTimeout(next,3800);return}
+  let cmd;do{cmd=CMDS[Math.floor(Math.random()*CMDS.length)]}while(G.cur&&cmd[1]===G.cur.cmd[1]);
+  let sp=speakerFor(level);
+  G.trick=sp.santa?0:(G.trick||0)+1; if(G.trick>2){sp={santa:true,label:'Santa says',face:'🎅'};G.trick=0}
+  G.cur={cmd,sp,revealed:false};G.i++;
+  speak((sp.label?sp.label+', ':'')+cmd[1]+'!');chime();
+  showCmd();renderTeams();save();
+  const gap=SPEED[level-1];
+  tReveal=setTimeout(()=>{if(G&&G.cur){G.cur.revealed=true;showCmd()}},Math.min(2100,gap*.5));
+  if(G.running)tNext=setTimeout(next,gap);
+}
+const LVTXT={2:'Faster! The Grinch, Mrs Claus and Rudolph are trying to trick you.',3:'Even faster! Satan says is NOT Santa says. Neither is Santa said.',4:'Santa has had a few. Listen very carefully.',5:'Full speed. Only "Santa says" counts!'};
+function levelCard(level){
+  G.cur=null;$('#verdict').innerHTML='';
+  $('#buckle').innerHTML=`<div class="pic" aria-hidden="true">${level>=4?'🥴':'⭐'}</div><div class="cmd">Level ${level}!</div><p class="big" style="font-size:24px;margin:6px 0 0">${LVTXT[level]||''}</p>`;
+  jingle();renderTeams();save();
+}
+
+function hit(i){
+  const t=G.ps[i];if(!t||t.lives<=0||G.phase!=='play')return;
+  t.lives--;undo=i;buzz();save();renderTeams();
+  const el=$('#teams').children[i];if(el){el.classList.add('hit')}
+  toast(t.lives?`${t.n} got caught: ${Party.sip(1,t.n)}.`:`${t.n} is frozen! ${cap(Party.sip(2,t.n))}.`);
+  if(G.ps.length>1&&alive().length<=1)setTimeout(endGame,1400);
+}
+let toastT=null;
+function toast(msg){const box=$('#toastBox');box.innerHTML=`<div class="toast"><span>${esc(msg)}</span><button data-a="undo">Undo</button></div>`;clearTimeout(toastT);toastT=setTimeout(()=>{box.innerHTML='';undo=null},5000)}
+
+function endGame(){
+  clearTimers();if(!G||G.phase==='end')return;G.phase='end';G.running=false;save();renderTeams();
+  const best=Math.max(...G.ps.map(t=>t.lives)),win=G.ps.filter(t=>t.lives===best&&best>0);
+  const names=win.map(t=>esc(t.n));
+  let teamLine='';
+  if(!G.solo){
+    const sc=G.teams.map((_,k)=>G.ps.filter(p=>p.t===k).reduce((a,p)=>a+p.lives,0));
+    Party.report('says',sc,win.map(t=>t.n).join(', '));
+    const pts=Party.rankPoints(sc).map(x=>x*Party.GAMES.says.w);
+    const top=Math.max(...sc),losers=G.teams.filter((_,k)=>sc[k]<top);
+    teamLine=`<p class="big">${G.teams.map((t,k)=>`${esc(t.e+' '+t.n)}: ${sc[k]} snowball${sc[k]===1?'':'s'} left`).join('<br>')}</p>
+    <p class="hint">Cup points: ${G.teams.map((t,k)=>`${esc(t.n)} +${Party.fmt(pts[k])}`).join(', ')}${losers.length&&losers.length<G.teams.length?`. ${losers.map(t=>esc(t.n)).join(' and ')}: everyone ${esc(Party.sip(1))}.`:''}</p>`;
+  }
+  ov.classList.add('show');
+  card.innerHTML=`<span class="kind">Game over</span><div style="font-size:clamp(90px,14vw,150px)">🏆</div>
+  <h2>${best<=0?'Everyone is frozen!':win.length>1?'Last elves standing: '+names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]+' is the last elf standing!'}</h2>
+  ${teamLine}
+  <div class="row"><button class="b-red" data-a="again">Play again</button><button class="b-gold" data-a="village">Back to the village</button></div>`;
+  jingle();confetti=150;
+}
+
+/* setup: players come from the party in the village */
+const setup={show:'pics',len:'medium',lives:3};
+function roster(){
+  const P=Party.get(),T=Party.teams(P);
+  if(P.players.length>=2)return{solo:false,teams:T,ps:P.players.map(p=>({n:p.n,t:p.t}))};
+  return{solo:true,teams:T,ps:T.map((t,i)=>({n:t.e+' '+t.n,t:i}))};
+}
+function setupScreen(){
+  clearTimers();if(G&&G.phase==='play'){G.running=false;save()}
+  const seg=(a,vals,cur,lab)=>vals.map(v=>`<button data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${lab(v)}</button>`).join('');
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('xv-says'))}catch(e){}
+  const cont=saved&&saved.ps&&saved.phase==='play';
+  const R=roster();
+  ov.classList.add('show');
+  card.innerHTML=`<div class="setup"><span class="kind">Warm-up · Cup points ×1</span><h2>Santa Says</h2>
+  <p class="big" style="font-size:clamp(20px,2.4vw,26px)">Everyone up, drink in hand. Only do it if <b>Santa</b> says it. Satan, the Grinch and drunk Santa don't count.</p>
+  <label>Tonight's elves</label>
+  ${R.solo?`<p class="hint">No guest list yet, so teams play as one. Add everyone in <b>Party setup</b> in the village to play one by one.</p>`:''}
+  <div class="roster">${R.teams.map((t,k)=>`<div class="rt" style="--tc:${t.c}"><b>${esc(t.e+' '+t.n)}</b><span>${R.solo?'Plays as one':esc(t.members.join(', ')||'Nobody yet')}</span></div>`).join('')}</div>
+  <label>What does the screen show?</label><div class="seg">${seg('show',['pics','words','listen'],setup.show,v=>({pics:'Pictures and words',words:'Words only',listen:'Nothing, just listen'})[v])}</div>
+  <label>Snowballs (lives) each</label><div class="seg">${seg('lives',[2,3,4],setup.lives,v=>v)}</div>
+  <p class="hint">Caught once: ${esc(Party.sip(1))}. Frozen: ${esc(Party.sip(2))}, then you become a spotter.</p>
+  <label>How long?</label><div class="seg">${seg('len',['short','medium','long'],setup.len,v=>({short:'Short (3 min)',medium:'Medium (5 min)',long:'Long (8 min)'})[v])}</div>
+  <div class="row"><button class="b-ok" data-a="start">Start the game</button>${cont?'<button class="b-soft" data-a="cont">Continue last game</button>':''}<button class="b-soft" data-a="village">Back to the village</button></div></div>`;
+}
+function intro(){
+  $('#buckle').innerHTML=`<div class="intro"><h2 style="font-size:clamp(40px,5vw,64px);color:#8e1022">Everybody up!</h2>
+  <div class="rule"><div><b>🎅 Santa says: sip!</b>Do it!</div><div><b>😈 Satan says: sip!</b>Don't move!</div></div>
+  <p class="hint" style="font-size:18px">Moved at the wrong time? You lose a snowball. Frozen players become spotters and help catch the others.</p>
+  <div class="row"><button class="b-red" data-a="go">Let's go!</button></div></div>`;
+  $('#verdict').innerHTML='';
+}
+function startGame(){
+  const R=roster();
+  G={ps:R.ps.map(p=>({...p,lives:setup.lives,max:setup.lives})),teams:R.teams.map(t=>({n:t.n,e:t.e,c:t.c})),solo:R.solo,show:setup.show,total:LENGTHS[setup.len],i:0,cur:null,running:false,phase:'play',trick:0,shown:1};
+  ov.classList.remove('show');renderTeams();intro();save();
+}
+function village(){try{if(window.parent!==window&&window.parent.document.getElementById('frame')){window.parent.postMessage('xmas-village','*');return}}catch(e){}location.href='../index.html'}
+
+/* clicks */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='show'){setup.show=b.dataset.v;setupScreen()}
+  else if(a==='lives'){setup.lives=+b.dataset.v;setupScreen()}
+  else if(a==='len'){setup.len=b.dataset.v;setupScreen()}
+  else if(a==='start'){startGame()}
+  else if(a==='cont'){try{G=JSON.parse(localStorage.getItem('xv-says'))}catch(e){}ov.classList.remove('show');G.running=false;renderTeams();if(G.i===0)intro();else{$('#buckle').innerHTML='<div class="pic" aria-hidden="true">⏸️</div><div class="cmd">Press Play to go on</div>';$('#verdict').innerHTML=''}}
+  else if(a==='go'){G.running=true;renderTeams();jingle();setTimeout(next,still?200:1400)}
+  else if(a==='pause'){if(!G||G.phase!=='play')return;G.running=!G.running;renderTeams();save();if(G.running)next();else clearTimeout(tNext)}
+  else if(a==='next'){if(!G||G.phase!=='play')return;next()}
+  else if(a==='hit'){hit(+b.dataset.t)}
+  else if(a==='undo'){if(undo!==null&&G){const t=G.ps[undo];if(t.lives<t.max)t.lives++;if(G.phase==='end'){G.phase='play';ov.classList.remove('show')}undo=null;save();renderTeams();$('#toastBox').innerHTML=''}}
+  else if(a==='again'||a==='new'){setupScreen()}
+  else if(a==='village'){clearTimers();if(G&&G.phase==='play'){G.running=false;save()}village()}
+});
+document.addEventListener('keydown',e=>{if(!G||G.phase!=='play'||ov.classList.contains('show'))return;if(e.key===' '){e.preventDefault();$('#pauseBtn').click()}else if(e.key==='ArrowRight'){$('#nextBtn').click()}else if(/^[1-9]$/.test(e.key)){hit(+e.key-1)}});
+
+/* snow + confetti */
+const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[],confetti=0,bits=[];
+function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;flakes=Array.from({length:Math.round(innerWidth/22)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2.2+1)*d,v:Math.random()*.6+.3}))}
+const ro=new ResizeObserver(size);ro.observe(document.body);size();
+function loop(){const d=devicePixelRatio||1;cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffff80';
+  for(const f of flakes){f.y+=f.v*d;f.x+=Math.sin(f.y/50)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  if(confetti>0){for(let k=0;k<4;k++)bits.push({x:Math.random()*cv.width,y:-10,v:2+Math.random()*3,c:['#f2c14e','#fff','#2f9e5b','#1b1416'][k]});confetti--}
+  bits=bits.filter(b=>b.y<cv.height);for(const b of bits){b.y+=b.v*d;cx.fillStyle=b.c;cx.fillRect(b.x,b.y,8*d,12*d)}
+  if(!still)requestAnimationFrame(loop)}
+setupScreen();
+try{loop()}catch(e){}
+}
+</script>
+</body>
+</html>
